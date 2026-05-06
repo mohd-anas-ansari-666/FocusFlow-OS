@@ -1,0 +1,189 @@
+2026-04-16 18:52:10,232 [focusflow] INFO: ==================================================
+2026-04-16 18:52:10,232 [focusflow] INFO:   FocusFlow starting up...
+2026-04-16 18:52:10,233 [focusflow] INFO: ==================================================
+2026-04-16 18:52:10,348 [focusflow] INFO: Database initialized
+2026-04-16 18:52:13,915 [focusflow.tracker] INFO: Activity tracker started
+2026-04-16 18:52:13,935 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-04-16 18:52:13,936 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-04-16 18:52:13,939 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-04-16 18:52:13,940 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-04-16 18:52:13,941 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-04-16 18:52:13,969 [apscheduler.scheduler] INFO: Added job "FocusScheduler._check_reminders" to job store "default"
+2026-04-16 18:52:13,970 [apscheduler.scheduler] INFO: Added job "FocusScheduler._generate_daily_summary" to job store "default"
+2026-04-16 18:52:13,971 [apscheduler.scheduler] INFO: Added job "FocusScheduler._update_habit_streaks" to job store "default"
+2026-04-16 18:52:13,971 [apscheduler.scheduler] INFO: Added job "FocusScheduler._morning_nudge" to job store "default"
+2026-04-16 18:52:13,972 [apscheduler.scheduler] INFO: Added job "FocusScheduler._afternoon_nudge" to job store "default"
+2026-04-16 18:52:13,972 [apscheduler.scheduler] INFO: Scheduler started
+2026-04-16 18:52:13,973 [focusflow.scheduler] INFO: Scheduler started
+2026-04-16 18:52:13,996 [focusflow] INFO: Dashboard: http://127.0.0.1:5000
+2026-04-16 18:52:13,997 [focusflow] INFO: Press Ctrl+C to stop
+
+2026-04-16 18:52:14,036 [werkzeug] INFO: [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2026-04-16 18:52:14,036 [werkzeug] INFO: [33mPress CTRL+C to quit[0m
+2026-04-16 18:52:16,404 [werkzeug] INFO: 127.0.0.1 - - [16/Apr/2026 18:52:16] "GET / HTTP/1.1" 200 -
+2026-04-16 18:52:16,589 [werkzeug] INFO: 127.0.0.1 - - [16/Apr/2026 18:52:16] "GET /socket.io/?EIO=4&transport=polling&t=PsMTELv HTTP/1.1" 200 -
+2026-04-16 18:52:16,630 [werkzeug] INFO: 127.0.0.1 - - [16/Apr/2026 18:52:16] "GET /api/dashboard HTTP/1.1" 200 -
+2026-04-16 18:52:16,680 [werkzeug] INFO: 127.0.0.1 - - [16/Apr/2026 18:52:16] "POST /socket.io/?EIO=4&transport=polling&t=PsMTENV&sid=YT5N1mHJbxld_WPrAAAA HTTP/1.1" 200 -
+2026-04-16 18:52:16,688 [werkzeug] INFO: 127.0.0.1 - - [16/Apr/2026 18:52:16] "GET /socket.io/?EIO=4&transport=polling&t=PsMTENX&sid=YT5N1mHJbxld_WPrAAAA HTTP/1.1" 200 -
+2026-04-16 18:52:16,718 [werkzeug] INFO: 127.0.0.1 - - [16/Apr/2026 18:52:16] "GET /socket.io/?EIO=4&transport=polling&t=PsMTEN_&sid=YT5N1mHJbxld_WPrAAAA HTTP/1.1" 200 -
+2026-04-16 18:52:16,845 [werkzeug] INFO: 127.0.0.1 - - [16/Apr/2026 18:52:16] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+2026-04-16 18:52:16,849 [werkzeug] INFO: 127.0.0.1 - - [16/Apr/2026 18:52:16] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+2026-04-16 18:52:19,010 [werkzeug] INFO: 127.0.0.1 - - [16/Apr/2026 18:52:19] "GET /api/tracking/today HTTP/1.1" 200 -
+2026-04-16 18:52:20,793 [werkzeug] INFO: 127.0.0.1 - - [16/Apr/2026 18:52:20] "GET /api/habits HTTP/1.1" 200 -
+2026-04-16 18:52:25,095 [werkzeug] INFO: 127.0.0.1 - - [16/Apr/2026 18:52:25] "GET /api/projects HTTP/1.1" 200 -
+2026-04-16 18:52:25,100 [werkzeug] INFO: 127.0.0.1 - - [16/Apr/2026 18:52:25] "GET /api/tasks HTTP/1.1" 200 -
+2026-04-16 18:52:52,523 [werkzeug] INFO: 127.0.0.1 - - [16/Apr/2026 18:52:52] "[35m[1mPOST /api/tasks HTTP/1.1[0m" 201 -
+2026-04-16 18:52:52,543 [werkzeug] INFO: 127.0.0.1 - - [16/Apr/2026 18:52:52] "GET /api/tasks HTTP/1.1" 200 -
+2026-04-16 18:52:55,290 [werkzeug] INFO: 127.0.0.1 - - [16/Apr/2026 18:52:55] "GET /api/habits HTTP/1.1" 200 -
+2026-04-16 18:53:12,904 [werkzeug] INFO: 127.0.0.1 - - [16/Apr/2026 18:53:12] "[35m[1mPOST /api/habits HTTP/1.1[0m" 201 -
+2026-04-16 18:53:12,972 [werkzeug] INFO: 127.0.0.1 - - [16/Apr/2026 18:53:12] "GET /api/habits HTTP/1.1" 200 -
+2026-04-16 18:53:13,951 [apscheduler.executors.default] INFO: Running job "FocusScheduler._check_reminders (trigger: interval[0:01:00], next run at: 2026-04-16 18:54:13 IST)" (scheduled at 2026-04-16 18:53:13.934915+05:30)
+2026-04-16 18:53:13,955 [apscheduler.executors.default] INFO: Job "FocusScheduler._check_reminders (trigger: interval[0:01:00], next run at: 2026-04-16 18:54:13 IST)" executed successfully
+2026-04-16 18:53:16,207 [werkzeug] INFO: 127.0.0.1 - - [16/Apr/2026 18:53:16] "GET /api/goals HTTP/1.1" 200 -
+2026-04-16 18:54:05,776 [werkzeug] INFO: 127.0.0.1 - - [16/Apr/2026 18:54:05] "[35m[1mPOST /api/goals HTTP/1.1[0m" 201 -
+2026-04-16 18:54:05,794 [werkzeug] INFO: 127.0.0.1 - - [16/Apr/2026 18:54:05] "GET /api/goals HTTP/1.1" 200 -
+2026-04-16 18:54:13,949 [apscheduler.executors.default] INFO: Running job "FocusScheduler._check_reminders (trigger: interval[0:01:00], next run at: 2026-04-16 18:55:13 IST)" (scheduled at 2026-04-16 18:54:13.934915+05:30)
+2026-04-16 18:54:13,952 [apscheduler.executors.default] INFO: Job "FocusScheduler._check_reminders (trigger: interval[0:01:00], next run at: 2026-04-16 18:55:13 IST)" executed successfully
+2026-04-16 18:54:20,278 [werkzeug] INFO: 127.0.0.1 - - [16/Apr/2026 18:54:20] "PATCH /api/goals/1 HTTP/1.1" 200 -
+2026-04-16 18:54:20,292 [werkzeug] INFO: 127.0.0.1 - - [16/Apr/2026 18:54:20] "GET /api/goals HTTP/1.1" 200 -
+2026-04-16 18:54:23,502 [werkzeug] INFO: 127.0.0.1 - - [16/Apr/2026 18:54:23] "GET /api/habits HTTP/1.1" 200 -
+2026-04-16 18:54:25,459 [werkzeug] INFO: 127.0.0.1 - - [16/Apr/2026 18:54:25] "GET /api/planner?date=2026-04-16 HTTP/1.1" 200 -
+2026-04-16 18:54:27,114 [werkzeug] INFO: 127.0.0.1 - - [16/Apr/2026 18:54:27] "GET /api/reminders HTTP/1.1" 200 -
+2026-04-16 18:54:50,422 [werkzeug] INFO: 127.0.0.1 - - [16/Apr/2026 18:54:50] "[35m[1mPOST /api/reminders HTTP/1.1[0m" 201 -
+2026-04-16 18:54:50,442 [werkzeug] INFO: 127.0.0.1 - - [16/Apr/2026 18:54:50] "GET /api/reminders HTTP/1.1" 200 -
+2026-04-16 18:55:04,812 [werkzeug] INFO: 127.0.0.1 - - [16/Apr/2026 18:55:04] "GET /api/dashboard HTTP/1.1" 200 -
+2026-04-16 18:55:13,947 [apscheduler.executors.default] INFO: Running job "FocusScheduler._check_reminders (trigger: interval[0:01:00], next run at: 2026-04-16 18:56:13 IST)" (scheduled at 2026-04-16 18:55:13.934915+05:30)
+2026-04-16 18:55:13,950 [apscheduler.executors.default] INFO: Job "FocusScheduler._check_reminders (trigger: interval[0:01:00], next run at: 2026-04-16 18:56:13 IST)" executed successfully
+2026-04-16 18:55:17,389 [werkzeug] INFO: 127.0.0.1 - - [16/Apr/2026 18:55:17] "GET /api/dashboard HTTP/1.1" 200 -
+2026-04-16 18:55:47,334 [werkzeug] INFO: 127.0.0.1 - - [16/Apr/2026 18:55:47] "GET /api/dashboard HTTP/1.1" 200 -
+2026-04-16 18:56:13,949 [apscheduler.executors.default] INFO: Running job "FocusScheduler._check_reminders (trigger: interval[0:01:00], next run at: 2026-04-16 18:57:13 IST)" (scheduled at 2026-04-16 18:56:13.934915+05:30)
+2026-04-16 18:56:13,952 [focusflow.notifier] INFO: [NOTIFY] Prayer: Time to act!
+2026-04-16 18:56:13,978 [apscheduler.executors.default] INFO: Job "FocusScheduler._check_reminders (trigger: interval[0:01:00], next run at: 2026-04-16 18:57:13 IST)" executed successfully
+2026-04-16 18:56:19,799 [werkzeug] INFO: 127.0.0.1 - - [16/Apr/2026 18:56:19] "GET /api/dashboard HTTP/1.1" 200 -
+2026-04-16 18:56:22,350 [werkzeug] INFO: 127.0.0.1 - - [16/Apr/2026 18:56:22] "GET /api/reminders HTTP/1.1" 200 -
+2026-04-16 18:56:28,074 [werkzeug] INFO: 127.0.0.1 - - [16/Apr/2026 18:56:28] "DELETE /api/reminders/1 HTTP/1.1" 200 -
+2026-04-16 18:56:28,087 [werkzeug] INFO: 127.0.0.1 - - [16/Apr/2026 18:56:28] "GET /api/reminders HTTP/1.1" 200 -
+2026-04-17 09:22:39,869 [focusflow] INFO: ==================================================
+2026-04-17 09:22:39,870 [focusflow] INFO:   FocusFlow starting up...
+2026-04-17 09:22:39,871 [focusflow] INFO: ==================================================
+2026-04-17 09:22:39,930 [focusflow] INFO: Database initialized
+2026-04-17 09:22:43,419 [focusflow.tracker] INFO: Activity tracker started
+2026-04-17 09:22:43,446 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-04-17 09:22:43,447 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-04-17 09:22:43,447 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-04-17 09:22:43,448 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-04-17 09:22:43,449 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-04-17 09:22:43,480 [apscheduler.scheduler] INFO: Added job "FocusScheduler._check_reminders" to job store "default"
+2026-04-17 09:22:43,481 [apscheduler.scheduler] INFO: Added job "FocusScheduler._generate_daily_summary" to job store "default"
+2026-04-17 09:22:43,481 [apscheduler.scheduler] INFO: Added job "FocusScheduler._update_habit_streaks" to job store "default"
+2026-04-17 09:22:43,482 [apscheduler.scheduler] INFO: Added job "FocusScheduler._morning_nudge" to job store "default"
+2026-04-17 09:22:43,482 [apscheduler.scheduler] INFO: Added job "FocusScheduler._afternoon_nudge" to job store "default"
+2026-04-17 09:22:43,483 [apscheduler.scheduler] INFO: Scheduler started
+2026-04-17 09:22:43,484 [focusflow.scheduler] INFO: Scheduler started
+2026-04-17 09:22:43,522 [focusflow] INFO: Dashboard: http://127.0.0.1:5000
+2026-04-17 09:22:43,523 [focusflow] INFO: Press Ctrl+C to stop
+
+2026-04-17 09:22:43,548 [werkzeug] INFO: [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2026-04-17 09:22:43,548 [werkzeug] INFO: [33mPress CTRL+C to quit[0m
+2026-04-17 09:22:46,025 [werkzeug] INFO: 127.0.0.1 - - [17/Apr/2026 09:22:46] "GET / HTTP/1.1" 200 -
+2026-04-17 09:22:46,165 [werkzeug] INFO: 127.0.0.1 - - [17/Apr/2026 09:22:46] "GET /socket.io/?EIO=4&transport=polling&t=PsPaTjA HTTP/1.1" 200 -
+2026-04-17 09:22:46,253 [werkzeug] INFO: 127.0.0.1 - - [17/Apr/2026 09:22:46] "GET /api/dashboard HTTP/1.1" 200 -
+2026-04-17 09:22:46,296 [werkzeug] INFO: 127.0.0.1 - - [17/Apr/2026 09:22:46] "POST /socket.io/?EIO=4&transport=polling&t=PsPaTlB&sid=Y0jjGUq9m4BiTBiFAAAA HTTP/1.1" 200 -
+2026-04-17 09:22:46,303 [werkzeug] INFO: 127.0.0.1 - - [17/Apr/2026 09:22:46] "GET /socket.io/?EIO=4&transport=polling&t=PsPaTlE&sid=Y0jjGUq9m4BiTBiFAAAA HTTP/1.1" 200 -
+2026-04-17 09:22:46,332 [werkzeug] INFO: 127.0.0.1 - - [17/Apr/2026 09:22:46] "GET /socket.io/?EIO=4&transport=polling&t=PsPaTlq&sid=Y0jjGUq9m4BiTBiFAAAA HTTP/1.1" 200 -
+2026-04-17 09:22:46,534 [werkzeug] INFO: 127.0.0.1 - - [17/Apr/2026 09:22:46] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+2026-04-17 09:22:46,539 [werkzeug] INFO: 127.0.0.1 - - [17/Apr/2026 09:22:46] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+2026-04-17 09:22:56,586 [werkzeug] INFO: 127.0.0.1 - - [17/Apr/2026 09:22:56] "GET /api/tracking/today HTTP/1.1" 200 -
+2026-04-17 09:22:59,433 [werkzeug] INFO: 127.0.0.1 - - [17/Apr/2026 09:22:59] "GET /api/tasks HTTP/1.1" 200 -
+2026-04-17 09:22:59,443 [werkzeug] INFO: 127.0.0.1 - - [17/Apr/2026 09:22:59] "GET /api/projects HTTP/1.1" 200 -
+2026-04-17 09:23:02,441 [werkzeug] INFO: 127.0.0.1 - - [17/Apr/2026 09:23:02] "GET /api/habits HTTP/1.1" 200 -
+2026-04-17 09:23:04,303 [werkzeug] INFO: 127.0.0.1 - - [17/Apr/2026 09:23:04] "GET /api/goals HTTP/1.1" 200 -
+2026-04-17 09:23:05,007 [werkzeug] INFO: 127.0.0.1 - - [17/Apr/2026 09:23:05] "GET /api/planner?date=2026-04-17 HTTP/1.1" 200 -
+2026-04-17 09:23:17,914 [werkzeug] INFO: 127.0.0.1 - - [17/Apr/2026 09:23:17] "[35m[1mPOST /api/planner HTTP/1.1[0m" 201 -
+2026-04-17 09:23:17,938 [werkzeug] INFO: 127.0.0.1 - - [17/Apr/2026 09:23:17] "GET /api/planner?date=2026-04-17 HTTP/1.1" 200 -
+2026-04-17 09:23:23,560 [werkzeug] INFO: 127.0.0.1 - - [17/Apr/2026 09:23:23] "DELETE /api/planner/1 HTTP/1.1" 200 -
+2026-04-17 09:23:23,576 [werkzeug] INFO: 127.0.0.1 - - [17/Apr/2026 09:23:23] "GET /api/planner?date=2026-04-17 HTTP/1.1" 200 -
+2026-04-17 09:23:26,186 [werkzeug] INFO: 127.0.0.1 - - [17/Apr/2026 09:23:26] "GET /api/reminders HTTP/1.1" 200 -
+2026-04-17 09:23:43,464 [apscheduler.executors.default] INFO: Running job "FocusScheduler._check_reminders (trigger: interval[0:01:00], next run at: 2026-04-17 09:24:43 IST)" (scheduled at 2026-04-17 09:23:43.446121+05:30)
+2026-04-17 09:23:43,468 [apscheduler.executors.default] INFO: Job "FocusScheduler._check_reminders (trigger: interval[0:01:00], next run at: 2026-04-17 09:24:43 IST)" executed successfully
+2026-04-17 09:23:47,651 [werkzeug] INFO: 127.0.0.1 - - [17/Apr/2026 09:23:47] "[35m[1mPOST /api/reminders HTTP/1.1[0m" 201 -
+2026-04-17 09:23:47,681 [werkzeug] INFO: 127.0.0.1 - - [17/Apr/2026 09:23:47] "GET /api/reminders HTTP/1.1" 200 -
+2026-04-17 09:24:20,334 [werkzeug] INFO: 127.0.0.1 - - [17/Apr/2026 09:24:20] "DELETE /api/reminders/1 HTTP/1.1" 200 -
+2026-04-17 09:24:20,348 [werkzeug] INFO: 127.0.0.1 - - [17/Apr/2026 09:24:20] "GET /api/reminders HTTP/1.1" 200 -
+2026-04-17 09:24:22,389 [werkzeug] INFO: 127.0.0.1 - - [17/Apr/2026 09:24:22] "GET /api/planner?date=2026-04-17 HTTP/1.1" 200 -
+2026-04-17 09:24:26,204 [werkzeug] INFO: 127.0.0.1 - - [17/Apr/2026 09:24:26] "GET /api/goals HTTP/1.1" 200 -
+2026-04-17 09:24:28,524 [werkzeug] INFO: 127.0.0.1 - - [17/Apr/2026 09:24:28] "GET /api/habits HTTP/1.1" 200 -
+2026-04-17 09:24:28,953 [werkzeug] INFO: 127.0.0.1 - - [17/Apr/2026 09:24:28] "GET /api/projects HTTP/1.1" 200 -
+2026-04-17 09:24:28,957 [werkzeug] INFO: 127.0.0.1 - - [17/Apr/2026 09:24:28] "GET /api/tasks HTTP/1.1" 200 -
+2026-04-17 09:24:30,190 [werkzeug] INFO: 127.0.0.1 - - [17/Apr/2026 09:24:30] "GET /api/tracking/today HTTP/1.1" 200 -
+2026-04-17 09:24:30,687 [werkzeug] INFO: 127.0.0.1 - - [17/Apr/2026 09:24:30] "GET /api/dashboard HTTP/1.1" 200 -
+2026-04-17 09:24:43,450 [apscheduler.executors.default] INFO: Running job "FocusScheduler._check_reminders (trigger: interval[0:01:00], next run at: 2026-04-17 09:25:43 IST)" (scheduled at 2026-04-17 09:24:43.446121+05:30)
+2026-04-17 09:24:43,453 [apscheduler.executors.default] INFO: Job "FocusScheduler._check_reminders (trigger: interval[0:01:00], next run at: 2026-04-17 09:25:43 IST)" executed successfully
+2026-04-17 09:24:46,201 [werkzeug] INFO: 127.0.0.1 - - [17/Apr/2026 09:24:46] "GET /api/dashboard HTTP/1.1" 200 -
+2026-04-17 09:24:54,278 [werkzeug] INFO: 127.0.0.1 - - [17/Apr/2026 09:24:54] "GET /api/tracking/today HTTP/1.1" 200 -
+2026-04-17 09:25:01,410 [werkzeug] INFO: 127.0.0.1 - - [17/Apr/2026 09:25:01] "GET /socket.io/?EIO=4&transport=websocket&sid=Y0jjGUq9m4BiTBiFAAAA HTTP/1.1" 200 -
+2026-05-06 17:39:59,998 [focusflow] INFO: ==================================================
+2026-05-06 17:39:59,999 [focusflow] INFO:   FocusFlow starting up...
+2026-05-06 17:40:00,000 [focusflow] INFO: ==================================================
+2026-05-06 17:40:00,055 [focusflow] INFO: Database initialized
+2026-05-06 17:40:04,236 [focusflow.tracker] INFO: Activity tracker started
+2026-05-06 17:40:04,260 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-06 17:40:04,261 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-06 17:40:04,262 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-06 17:40:04,263 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-06 17:40:04,264 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-06 17:40:04,290 [apscheduler.scheduler] INFO: Added job "FocusScheduler._check_reminders" to job store "default"
+2026-05-06 17:40:04,291 [apscheduler.scheduler] INFO: Added job "FocusScheduler._generate_daily_summary" to job store "default"
+2026-05-06 17:40:04,291 [apscheduler.scheduler] INFO: Added job "FocusScheduler._update_habit_streaks" to job store "default"
+2026-05-06 17:40:04,292 [apscheduler.scheduler] INFO: Added job "FocusScheduler._morning_nudge" to job store "default"
+2026-05-06 17:40:04,293 [apscheduler.scheduler] INFO: Added job "FocusScheduler._afternoon_nudge" to job store "default"
+2026-05-06 17:40:04,293 [apscheduler.scheduler] INFO: Scheduler started
+2026-05-06 17:40:04,294 [focusflow.scheduler] INFO: Scheduler started
+2026-05-06 17:40:04,318 [focusflow] INFO: Dashboard: http://127.0.0.1:5000
+2026-05-06 17:40:04,318 [focusflow] INFO: Press Ctrl+C to stop
+
+2026-05-06 17:40:04,394 [werkzeug] INFO: [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2026-05-06 17:40:04,394 [werkzeug] INFO: [33mPress CTRL+C to quit[0m
+2026-05-06 17:40:06,884 [werkzeug] INFO: 127.0.0.1 - - [06/May/2026 17:40:06] "GET / HTTP/1.1" 200 -
+2026-05-06 17:40:07,592 [werkzeug] INFO: 127.0.0.1 - - [06/May/2026 17:40:07] "GET /socket.io/?EIO=4&transport=polling&t=PtzCWTU HTTP/1.1" 200 -
+2026-05-06 17:40:07,643 [werkzeug] INFO: 127.0.0.1 - - [06/May/2026 17:40:07] "GET /api/dashboard HTTP/1.1" 200 -
+2026-05-06 17:40:07,707 [werkzeug] INFO: 127.0.0.1 - - [06/May/2026 17:40:07] "POST /socket.io/?EIO=4&transport=polling&t=PtzCWUx&sid=KxI-l92Ha9k-LEYMAAAA HTTP/1.1" 200 -
+2026-05-06 17:40:07,727 [werkzeug] INFO: 127.0.0.1 - - [06/May/2026 17:40:07] "GET /socket.io/?EIO=4&transport=polling&t=PtzCWU-&sid=KxI-l92Ha9k-LEYMAAAA HTTP/1.1" 200 -
+2026-05-06 17:40:07,770 [werkzeug] INFO: 127.0.0.1 - - [06/May/2026 17:40:07] "GET /socket.io/?EIO=4&transport=polling&t=PtzCWWH&sid=KxI-l92Ha9k-LEYMAAAA HTTP/1.1" 200 -
+2026-05-06 17:40:08,032 [werkzeug] INFO: 127.0.0.1 - - [06/May/2026 17:40:08] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+2026-05-06 17:40:08,036 [werkzeug] INFO: 127.0.0.1 - - [06/May/2026 17:40:08] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+2026-05-06 17:40:13,158 [werkzeug] INFO: 127.0.0.1 - - [06/May/2026 17:40:13] "GET /api/tracking/today HTTP/1.1" 200 -
+2026-05-06 17:40:15,640 [werkzeug] INFO: 127.0.0.1 - - [06/May/2026 17:40:15] "GET /api/projects HTTP/1.1" 200 -
+2026-05-06 17:40:15,645 [werkzeug] INFO: 127.0.0.1 - - [06/May/2026 17:40:15] "GET /api/tasks HTTP/1.1" 200 -
+2026-05-06 17:40:21,087 [werkzeug] INFO: 127.0.0.1 - - [06/May/2026 17:40:21] "GET /api/habits HTTP/1.1" 200 -
+2026-05-06 17:40:22,456 [werkzeug] INFO: 127.0.0.1 - - [06/May/2026 17:40:22] "GET /api/goals HTTP/1.1" 200 -
+2026-05-06 17:40:24,598 [werkzeug] INFO: 127.0.0.1 - - [06/May/2026 17:40:24] "GET /api/habits HTTP/1.1" 200 -
+2026-05-06 17:40:26,348 [werkzeug] INFO: 127.0.0.1 - - [06/May/2026 17:40:26] "POST /api/habits/1/log HTTP/1.1" 200 -
+2026-05-06 17:40:26,456 [werkzeug] INFO: 127.0.0.1 - - [06/May/2026 17:40:26] "GET /api/dashboard HTTP/1.1" 200 -
+2026-05-06 17:40:26,479 [werkzeug] INFO: 127.0.0.1 - - [06/May/2026 17:40:26] "GET /api/habits HTTP/1.1" 200 -
+2026-05-06 17:40:28,708 [werkzeug] INFO: 127.0.0.1 - - [06/May/2026 17:40:28] "GET /api/goals HTTP/1.1" 200 -
+2026-05-06 17:40:31,151 [werkzeug] INFO: 127.0.0.1 - - [06/May/2026 17:40:31] "GET /api/planner?date=2026-05-06 HTTP/1.1" 200 -
+2026-05-06 17:40:33,302 [werkzeug] INFO: 127.0.0.1 - - [06/May/2026 17:40:33] "GET /api/reminders HTTP/1.1" 200 -
+2026-05-06 17:40:34,720 [werkzeug] INFO: 127.0.0.1 - - [06/May/2026 17:40:34] "GET /api/planner?date=2026-05-06 HTTP/1.1" 200 -
+2026-05-06 17:40:35,560 [werkzeug] INFO: 127.0.0.1 - - [06/May/2026 17:40:35] "GET /api/reminders HTTP/1.1" 200 -
+2026-05-06 17:40:54,313 [werkzeug] INFO: 127.0.0.1 - - [06/May/2026 17:40:54] "[35m[1mPOST /api/reminders HTTP/1.1[0m" 201 -
+2026-05-06 17:40:54,332 [werkzeug] INFO: 127.0.0.1 - - [06/May/2026 17:40:54] "GET /api/reminders HTTP/1.1" 200 -
+2026-05-06 17:41:04,271 [apscheduler.executors.default] INFO: Running job "FocusScheduler._check_reminders (trigger: interval[0:01:00], next run at: 2026-05-06 17:42:04 IST)" (scheduled at 2026-05-06 17:41:04.259840+05:30)
+2026-05-06 17:41:04,275 [focusflow.notifier] INFO: [NOTIFY] Prayer: Time to act!
+2026-05-06 17:41:04,336 [apscheduler.executors.default] INFO: Job "FocusScheduler._check_reminders (trigger: interval[0:01:00], next run at: 2026-05-06 17:42:04 IST)" executed successfully
+2026-05-06 17:41:17,794 [werkzeug] INFO: 127.0.0.1 - - [06/May/2026 17:41:17] "GET /api/planner?date=2026-05-06 HTTP/1.1" 200 -
+2026-05-06 17:41:30,581 [werkzeug] INFO: 127.0.0.1 - - [06/May/2026 17:41:30] "[35m[1mPOST /api/planner HTTP/1.1[0m" 201 -
+2026-05-06 17:41:30,599 [werkzeug] INFO: 127.0.0.1 - - [06/May/2026 17:41:30] "GET /api/planner?date=2026-05-06 HTTP/1.1" 200 -
+2026-05-06 17:41:45,849 [werkzeug] INFO: 127.0.0.1 - - [06/May/2026 17:41:45] "[35m[1mPOST /api/planner HTTP/1.1[0m" 201 -
+2026-05-06 17:41:45,865 [werkzeug] INFO: 127.0.0.1 - - [06/May/2026 17:41:45] "GET /api/planner?date=2026-05-06 HTTP/1.1" 200 -
+2026-05-06 17:41:57,074 [werkzeug] INFO: 127.0.0.1 - - [06/May/2026 17:41:57] "DELETE /api/planner/2 HTTP/1.1" 200 -
+2026-05-06 17:41:57,089 [werkzeug] INFO: 127.0.0.1 - - [06/May/2026 17:41:57] "GET /api/planner?date=2026-05-06 HTTP/1.1" 200 -
+2026-05-06 17:42:04,245 [werkzeug] INFO: 127.0.0.1 - - [06/May/2026 17:42:04] "[35m[1mPOST /api/planner HTTP/1.1[0m" 201 -
+2026-05-06 17:42:04,265 [werkzeug] INFO: 127.0.0.1 - - [06/May/2026 17:42:04] "GET /api/planner?date=2026-05-06 HTTP/1.1" 200 -
+2026-05-06 17:42:04,267 [apscheduler.executors.default] INFO: Running job "FocusScheduler._check_reminders (trigger: interval[0:01:00], next run at: 2026-05-06 17:43:04 IST)" (scheduled at 2026-05-06 17:42:04.259840+05:30)
+2026-05-06 17:42:04,271 [apscheduler.executors.default] INFO: Job "FocusScheduler._check_reminders (trigger: interval[0:01:00], next run at: 2026-05-06 17:43:04 IST)" executed successfully
+2026-05-06 17:42:15,573 [werkzeug] INFO: 127.0.0.1 - - [06/May/2026 17:42:15] "GET /api/dashboard HTTP/1.1" 200 -
+2026-05-06 17:42:22,674 [werkzeug] INFO: 127.0.0.1 - - [06/May/2026 17:42:22] "GET /api/tracking/today HTTP/1.1" 200 -

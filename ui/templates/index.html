@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FocusFlow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+<style>
+/* ── RESET & TOKENS ────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0f;
+  --bg2:#111118;
+  --bg3:#1a1a24;
+  --border:#22222f;
+  --border2:#2e2e3f;
+  --accent:#7c6ff7;
+  --accent2:#5eead4;
+  --accent3:#fb923c;
+  --accent4:#f472b6;
+  --text:#e2e2f0;
+  --muted:#6b6b85;
+  --success:#22c55e;
+  --warning:#eab308;
+  --danger:#ef4444;
+  --radius:12px;
+  --radius-sm:8px;
+  --font-mono:'Space Mono',monospace;
+  --font:'DM Sans',sans-serif;
+}
+body{
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ── LAYOUT ─────────────────────────────────────────────── */
+.shell{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+.sidebar{
+  background:var(--bg2);
+  border-right:1px solid var(--border);
+  padding:28px 0;
+  display:flex;flex-direction:column;
+  position:sticky;top:0;height:100vh;
+}
+.main{padding:32px;overflow-y:auto;max-height:100vh}
+
+/* ── SIDEBAR ─────────────────────────────────────────────── */
+.logo{
+  padding:0 24px 28px;
+  font-family:var(--font-mono);
+  font-size:18px;font-weight:700;
+  letter-spacing:-0.5px;
+  border-bottom:1px solid var(--border);
+  margin-bottom:16px;
+}
+.logo span{color:var(--accent)}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 24px;
+  cursor:pointer;color:var(--muted);
+  font-size:14px;font-weight:500;
+  transition:all .15s;
+  border-left:3px solid transparent;
+}
+.nav-item:hover{color:var(--text);background:var(--bg3)}
+.nav-item.active{color:var(--accent);border-left-color:var(--accent);background:rgba(124,111,247,.08)}
+.nav-item svg{width:16px;height:16px;flex-shrink:0}
+.nav-section{font-size:10px;font-weight:700;letter-spacing:.12em;color:var(--muted);
+  padding:20px 24px 6px;text-transform:uppercase}
+.sidebar-footer{margin-top:auto;padding:20px 24px;border-top:1px solid var(--border)}
+.live-dot{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:11px;font-family:var(--font-mono);color:var(--success);
+}
+.pulse{
+  width:8px;height:8px;border-radius:50%;background:var(--success);
+  animation:pulse 2s infinite;
+}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(1.2)}}
+
+/* ── PANELS ─────────────────────────────────────────────── */
+.panel{
+  display:none;animation:fadeIn .2s ease;
+}
+.panel.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── PAGE HEADER ─────────────────────────────────────────── */
+.page-header{margin-bottom:28px}
+.greeting{
+  font-size:26px;font-weight:600;letter-spacing:-0.5px;
+  line-height:1.2;
+}
+.greeting .name{color:var(--accent)}
+.subline{color:var(--muted);font-size:14px;margin-top:4px}
+
+/* ── STAT CARDS ─────────────────────────────────────────── */
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.stat-card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--radius);padding:20px;
+  position:relative;overflow:hidden;
+}
+.stat-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+}
+.stat-card.c1::before{background:var(--accent)}
+.stat-card.c2::before{background:var(--accent2)}
+.stat-card.c3::before{background:var(--accent3)}
+.stat-card.c4::before{background:var(--accent4)}
+.stat-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.stat-value{font-family:var(--font-mono);font-size:28px;font-weight:700;line-height:1}
+.stat-sub{font-size:12px;color:var(--muted);margin-top:6px}
+
+/* ── GRID LAYOUTS ────────────────────────────────────────── */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-bottom:18px}
+
+/* ── CARD ────────────────────────────────────────────────── */
+.card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--radius);padding:20px;
+}
+.card-title{
+  font-size:12px;font-weight:600;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--muted);
+  margin-bottom:16px;display:flex;align-items:center;
+  justify-content:space-between;
+}
+.card-title .badge{
+  font-size:10px;padding:2px 8px;border-radius:20px;
+  background:var(--bg3);color:var(--accent);font-family:var(--font-mono);
+}
+
+/* ── LIVE TRACKER CARD ───────────────────────────────────── */
+.live-card{
+  background:linear-gradient(135deg,rgba(124,111,247,.12),rgba(94,234,212,.06));
+  border:1px solid rgba(124,111,247,.3);
+  border-radius:var(--radius);padding:20px;
+  margin-bottom:18px;display:flex;align-items:center;gap:20px;
+}
+.live-app-name{font-family:var(--font-mono);font-size:20px;font-weight:700}
+.live-cat-badge{
+  display:inline-block;padding:3px 10px;border-radius:20px;
+  font-size:11px;font-weight:600;background:rgba(124,111,247,.2);
+  color:var(--accent);margin-top:4px;
+}
+.live-timer{
+  font-family:var(--font-mono);font-size:13px;color:var(--muted);margin-top:6px;
+}
+.live-right{margin-left:auto;text-align:right}
+.focus-ring{position:relative;width:80px;height:80px}
+.focus-ring svg{transform:rotate(-90deg)}
+.focus-ring .ring-bg{fill:none;stroke:var(--border2);stroke-width:6}
+.focus-ring .ring-fg{
+  fill:none;stroke:var(--accent);stroke-width:6;
+  stroke-linecap:round;
+  transition:stroke-dashoffset .5s ease;
+}
+.focus-score-label{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  font-family:var(--font-mono);font-size:14px;font-weight:700;
+  text-align:center;
+}
+
+/* ── TASK LIST ───────────────────────────────────────────── */
+.task-item{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 0;border-bottom:1px solid var(--border);
+}
+.task-item:last-child{border-bottom:none}
+.task-check{
+  width:18px;height:18px;border-radius:4px;
+  border:2px solid var(--border2);cursor:pointer;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .15s;
+}
+.task-check.done{background:var(--success);border-color:var(--success)}
+.task-check.done::after{content:'✓';color:#000;font-size:11px;font-weight:700}
+.task-title{flex:1;font-size:14px;font-weight:400}
+.task-title.done{text-decoration:line-through;color:var(--muted)}
+.priority-dot{
+  width:8px;height:8px;border-radius:50%;flex-shrink:0;
+}
+.p-urgent{background:#ef4444}
+.p-high{background:#fb923c}
+.p-medium{background:#eab308}
+.p-low{background:#22c55e}
+.task-due{font-size:11px;font-family:var(--font-mono);color:var(--muted)}
+.task-due.overdue{color:var(--danger)}
+
+/* ── HABIT TRACKER ───────────────────────────────────────── */
+.habit-item{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 0;border-bottom:1px solid var(--border);
+}
+.habit-item:last-child{border-bottom:none}
+.habit-color{width:4px;height:36px;border-radius:4px;flex-shrink:0}
+.habit-name{flex:1;font-size:14px}
+.habit-streak{font-family:var(--font-mono);font-size:12px;color:var(--warning)}
+.habit-dots{display:flex;gap:4px;align-items:center}
+.hdot{
+  width:10px;height:10px;border-radius:2px;
+  background:var(--border2);transition:background .2s;
+}
+.hdot.done{background:var(--success)}
+.habit-check-btn{
+  width:28px;height:28px;border-radius:6px;
+  border:2px solid var(--border2);background:transparent;
+  cursor:pointer;color:var(--muted);font-size:14px;
+  transition:all .15s;display:flex;align-items:center;justify-content:center;
+}
+.habit-check-btn.done{background:var(--success);border-color:var(--success);color:#000}
+
+/* ── BAR CHART ───────────────────────────────────────────── */
+.bar-chart{display:flex;align-items:flex-end;gap:6px;height:80px;margin-top:12px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bar{
+  width:100%;border-radius:4px 4px 0 0;
+  background:var(--accent);opacity:.7;
+  transition:height .4s ease, opacity .2s;
+  min-height:2px;
+}
+.bar:hover{opacity:1}
+.bar-label{font-size:9px;font-family:var(--font-mono);color:var(--muted)}
+.bar-val{font-size:9px;font-family:var(--font-mono);color:var(--muted)}
+
+/* ── PLANNER ─────────────────────────────────────────────── */
+.time-block{
+  display:flex;gap:12px;padding:8px 0;
+  border-bottom:1px solid var(--border);align-items:flex-start;
+}
+.time-block:last-child{border-bottom:none}
+.tb-time{font-family:var(--font-mono);font-size:11px;color:var(--muted);width:80px;flex-shrink:0;padding-top:2px}
+.tb-body{flex:1}
+.tb-title{font-size:14px;font-weight:500}
+.tb-cat{font-size:11px;color:var(--muted)}
+.tb-dot{
+  width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:4px;
+}
+
+/* ── GOALS ───────────────────────────────────────────────── */
+.goal-item{padding:12px 0;border-bottom:1px solid var(--border)}
+.goal-item:last-child{border-bottom:none}
+.goal-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.goal-title{font-size:14px;font-weight:500}
+.goal-pct{font-family:var(--font-mono);font-size:13px;color:var(--accent2)}
+.progress-bar{height:4px;background:var(--border2);border-radius:4px;overflow:hidden}
+.progress-fill{height:100%;border-radius:4px;background:var(--accent2);transition:width .5s ease}
+
+/* ── FORMS / INPUTS ──────────────────────────────────────── */
+.form-group{margin-bottom:14px}
+label{display:block;font-size:12px;font-weight:600;letter-spacing:.05em;color:var(--muted);margin-bottom:6px;text-transform:uppercase}
+input,textarea,select{
+  width:100%;padding:10px 12px;
+  background:var(--bg3);border:1px solid var(--border2);
+  border-radius:var(--radius-sm);color:var(--text);
+  font-family:var(--font);font-size:14px;
+  outline:none;transition:border-color .15s;
+}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+textarea{resize:vertical;min-height:80px}
+select option{background:var(--bg3)}
+.btn{
+  padding:9px 18px;border-radius:var(--radius-sm);
+  border:none;cursor:pointer;font-family:var(--font);
+  font-size:13px;font-weight:600;transition:all .15s;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#9b8ff9}
+.btn-ghost{background:var(--bg3);color:var(--text);border:1px solid var(--border2)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+.btn-danger{background:rgba(239,68,68,.15);color:var(--danger);border:1px solid rgba(239,68,68,.3)}
+.btn-sm{padding:5px 10px;font-size:12px}
+
+/* ── MODAL ───────────────────────────────────────────────── */
+.modal-overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);
+  z-index:1000;align-items:center;justify-content:center;
+}
+.modal-overlay.open{display:flex}
+.modal{
+  background:var(--bg2);border:1px solid var(--border2);
+  border-radius:var(--radius);padding:28px;width:460px;max-width:95vw;
+  animation:fadeIn .2s ease;
+}
+.modal-title{font-size:16px;font-weight:600;margin-bottom:20px}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+
+/* ── APP USAGE LIST ──────────────────────────────────────── */
+.app-row{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 0;border-bottom:1px solid var(--border);
+}
+.app-row:last-child{border-bottom:none}
+.app-name-cell{flex:1;font-size:13px}
+.app-cat{font-size:11px;color:var(--muted)}
+.app-time{font-family:var(--font-mono);font-size:12px;color:var(--accent2);margin-left:auto}
+.app-bar-wrap{width:80px;height:4px;background:var(--border2);border-radius:2px}
+.app-bar-fill{height:100%;border-radius:2px;background:var(--accent);opacity:.7}
+
+/* ── CAT PILLS ───────────────────────────────────────────── */
+.cat-pill{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;
+  background:var(--bg3);color:var(--muted);
+}
+
+/* ── TOAST ───────────────────────────────────────────────── */
+#toast{
+  position:fixed;bottom:24px;right:24px;
+  background:var(--bg3);border:1px solid var(--border2);
+  border-radius:var(--radius-sm);padding:12px 18px;
+  font-size:13px;color:var(--text);z-index:2000;
+  transform:translateY(20px);opacity:0;
+  transition:all .25s;pointer-events:none;
+}
+#toast.show{transform:translateY(0);opacity:1}
+</style>
+</head>
+<body>
+
+<div class="shell">
+<!-- ── SIDEBAR ───────────────────────────────────────────── -->
+<aside class="sidebar">
+  <div class="logo">Focus<span>Flow</span></div>
+
+  <div class="nav-section">Overview</div>
+  <div class="nav-item active" data-panel="dashboard" onclick="switchPanel('dashboard',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+    Dashboard
+  </div>
+  <div class="nav-item" data-panel="tracking" onclick="switchPanel('tracking',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+    Time Tracking
+  </div>
+
+  <div class="nav-section">Productivity</div>
+  <div class="nav-item" data-panel="tasks" onclick="switchPanel('tasks',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9,11 12,14 22,4"/><path d="M21,12v7a2,2,0,0,1-2,2H5a2,2,0,0,1-2-2V5A2,2,0,0,1,5,3h11"/></svg>
+    Tasks
+  </div>
+  <div class="nav-item" data-panel="habits" onclick="switchPanel('habits',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22,12h-4l-3,9L9,3l-3,9H2"/></svg>
+    Habits
+  </div>
+  <div class="nav-item" data-panel="goals" onclick="switchPanel('goals',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+    Goals
+  </div>
+
+  <div class="nav-section">Plan</div>
+  <div class="nav-item" data-panel="planner" onclick="switchPanel('planner',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    Planner
+  </div>
+  <div class="nav-item" data-panel="reminders" onclick="switchPanel('reminders',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18,8A6,6,0,0,0,6,8c0,7-3,9-3,9H21s-3-2-3-9"/><path d="M13.73,21a2,2,0,0,1-3.46,0"/></svg>
+    Reminders
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="live-dot">
+      <div class="pulse"></div>
+      <span id="sidebar-app">Tracking</span>
+    </div>
+  </div>
+</aside>
+
+<!-- ── MAIN CONTENT ──────────────────────────────────────── -->
+<main class="main">
+
+  <!-- DASHBOARD PANEL -->
+  <div class="panel active" id="panel-dashboard">
+    <div class="page-header">
+      <div class="greeting" id="greeting-text">Good morning, <span class="name">Founder</span> 👋</div>
+      <div class="subline" id="date-line">Loading...</div>
+    </div>
+
+    <!-- Live Tracker -->
+    <div class="live-card" id="live-card">
+      <div>
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:4px">Currently Tracking</div>
+        <div class="live-app-name" id="lv-app">—</div>
+        <div class="live-cat-badge" id="lv-cat">—</div>
+        <div class="live-timer" id="lv-timer">Session: 0s</div>
+      </div>
+      <div class="live-right">
+        <div class="focus-ring">
+          <svg width="80" height="80" viewBox="0 0 80 80">
+            <circle class="ring-bg" cx="40" cy="40" r="34"/>
+            <circle class="ring-fg" id="focus-ring" cx="40" cy="40" r="34"
+              stroke-dasharray="213.6" stroke-dashoffset="213.6"/>
+          </svg>
+          <div class="focus-score-label"><span id="focus-pct">0</span><br><span style="font-size:8px;color:var(--muted)">FOCUS</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stat Row -->
+    <div class="stat-row">
+      <div class="stat-card c1">
+        <div class="stat-label">Active Today</div>
+        <div class="stat-value" id="stat-active">0h</div>
+        <div class="stat-sub">tracked time</div>
+      </div>
+      <div class="stat-card c2">
+        <div class="stat-label">Productive</div>
+        <div class="stat-value" id="stat-productive">0h</div>
+        <div class="stat-sub">deep work</div>
+      </div>
+      <div class="stat-card c3">
+        <div class="stat-label">Tasks Due</div>
+        <div class="stat-value" id="stat-tasks">0</div>
+        <div class="stat-sub">today or overdue</div>
+      </div>
+      <div class="stat-card c4">
+        <div class="stat-label">Habit Streak</div>
+        <div class="stat-value" id="stat-streak">—</div>
+        <div class="stat-sub">best today</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Tasks -->
+      <div class="card">
+        <div class="card-title">
+          Today's Tasks
+          <span class="badge" id="task-badge">0</span>
+        </div>
+        <div id="dash-tasks-list"><div style="color:var(--muted);font-size:13px">No tasks due today.</div></div>
+      </div>
+      <!-- Habits -->
+      <div class="card">
+        <div class="card-title">
+          Habits
+          <span class="badge" id="habit-badge">0/0</span>
+        </div>
+        <div id="dash-habits-list"></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Week Bar Chart -->
+      <div class="card">
+        <div class="card-title">7-Day Focus Score</div>
+        <div class="bar-chart" id="week-chart"></div>
+      </div>
+      <!-- Goals -->
+      <div class="card">
+        <div class="card-title">Goals</div>
+        <div id="dash-goals-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIME TRACKING PANEL -->
+  <div class="panel" id="panel-tracking">
+    <div class="page-header">
+      <div class="greeting">Time <span class="name">Tracking</span></div>
+      <div class="subline">Today's app & category breakdown</div>
+    </div>
+    <div id="tracking-content">
+      <div style="color:var(--muted);font-size:13px">Loading...</div>
+    </div>
+  </div>
+
+  <!-- TASKS PANEL -->
+  <div class="panel" id="panel-tasks">
+    <div class="page-header">
+      <div class="greeting">Task <span class="name">Manager</span></div>
+      <div class="subline" style="display:flex;gap:10px;align-items:center;margin-top:8px">
+        <select id="task-filter-status" onchange="loadTasks()" style="width:auto">
+          <option value="">All</option>
+          <option value="todo">To Do</option>
+          <option value="in_progress">In Progress</option>
+          <option value="done">Done</option>
+        </select>
+        <button class="btn btn-primary btn-sm" onclick="openModal('task')">+ New Task</button>
+      </div>
+    </div>
+    <div class="card">
+      <div id="tasks-list"></div>
+    </div>
+  </div>
+
+  <!-- HABITS PANEL -->
+  <div class="panel" id="panel-habits">
+    <div class="page-header">
+      <div class="greeting">Habit <span class="name">Tracker</span></div>
+      <div class="subline" style="display:flex;gap:10px;align-items:center;margin-top:8px">
+        <button class="btn btn-primary btn-sm" onclick="openModal('habit')">+ New Habit</button>
+      </div>
+    </div>
+    <div class="card" id="habits-panel-list"></div>
+  </div>
+
+  <!-- GOALS PANEL -->
+  <div class="panel" id="panel-goals">
+    <div class="page-header">
+      <div class="greeting">Goals & <span class="name">Progress</span></div>
+      <div class="subline" style="display:flex;gap:10px;align-items:center;margin-top:8px">
+        <button class="btn btn-primary btn-sm" onclick="openModal('goal')">+ New Goal</button>
+      </div>
+    </div>
+    <div class="card" id="goals-panel-list"></div>
+  </div>
+
+  <!-- PLANNER PANEL -->
+  <div class="panel" id="panel-planner">
+    <div class="page-header">
+      <div class="greeting">Daily <span class="name">Planner</span></div>
+      <div class="subline" style="display:flex;gap:10px;align-items:center;margin-top:8px">
+        <input type="date" id="planner-date" style="width:auto" onchange="loadPlanner()">
+        <button class="btn btn-primary btn-sm" onclick="openModal('planner')">+ Add Block</button>
+      </div>
+    </div>
+    <div class="card">
+      <div id="planner-list"></div>
+    </div>
+  </div>
+
+  <!-- REMINDERS PANEL -->
+  <div class="panel" id="panel-reminders">
+    <div class="page-header">
+      <div class="greeting">Smart <span class="name">Reminders</span></div>
+      <div class="subline" style="display:flex;gap:10px;align-items:center;margin-top:8px">
+        <button class="btn btn-primary btn-sm" onclick="openModal('reminder')">+ New Reminder</button>
+      </div>
+    </div>
+    <div class="card">
+      <div id="reminders-list"></div>
+    </div>
+  </div>
+
+</main><!-- /main -->
+</div><!-- /shell -->
+
+<!-- ── MODALS ─────────────────────────────────────────────── -->
+
+<!-- Task Modal -->
+<div class="modal-overlay" id="modal-task">
+  <div class="modal">
+    <div class="modal-title">New Task</div>
+    <div class="form-group"><label>Title</label><input id="t-title" placeholder="What needs to be done?"></div>
+    <div class="form-group"><label>Project</label><select id="t-project"><option value="">No Project</option></select></div>
+    <div class="form-group"><label>Priority</label>
+      <select id="t-priority">
+        <option value="low">Low</option>
+        <option value="medium" selected>Medium</option>
+        <option value="high">High</option>
+        <option value="urgent">Urgent</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Due Date</label><input type="date" id="t-due"></div>
+    <div class="form-group"><label>Notes</label><textarea id="t-notes" placeholder="Optional notes..."></textarea></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('task')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTask()">Save Task</button>
+    </div>
+  </div>
+</div>
+
+<!-- Habit Modal -->
+<div class="modal-overlay" id="modal-habit">
+  <div class="modal">
+    <div class="modal-title">New Habit</div>
+    <div class="form-group"><label>Habit Name</label><input id="h-name" placeholder="e.g. Read 30 minutes"></div>
+    <div class="form-group"><label>Frequency</label>
+      <select id="h-freq">
+        <option value="daily">Daily</option>
+        <option value="weekdays">Weekdays only</option>
+        <option value="weekly">Weekly</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Color</label><input type="color" id="h-color" value="#10b981" style="width:60px;height:36px;padding:2px"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('habit')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveHabit()">Save Habit</button>
+    </div>
+  </div>
+</div>
+
+<!-- Goal Modal -->
+<div class="modal-overlay" id="modal-goal">
+  <div class="modal">
+    <div class="modal-title">New Goal</div>
+    <div class="form-group"><label>Goal Title</label><input id="g-title" placeholder="e.g. Run 100km this month"></div>
+    <div class="form-group"><label>Description</label><textarea id="g-desc" placeholder="Why this goal matters..."></textarea></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-group"><label>Target</label><input type="number" id="g-target" value="100"></div>
+      <div class="form-group"><label>Unit</label><input id="g-unit" value="%" placeholder="%, km, books..."></div>
+    </div>
+    <div class="form-group"><label>Deadline</label><input type="date" id="g-deadline"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('goal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveGoal()">Save Goal</button>
+    </div>
+  </div>
+</div>
+
+<!-- Planner Modal -->
+<div class="modal-overlay" id="modal-planner">
+  <div class="modal">
+    <div class="modal-title">Add Time Block</div>
+    <div class="form-group"><label>Title</label><input id="pb-title" placeholder="Deep work, Meeting, Break..."></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-group"><label>Start</label><input type="time" id="pb-start" value="09:00"></div>
+      <div class="form-group"><label>End</label><input type="time" id="pb-end" value="10:00"></div>
+    </div>
+    <div class="form-group"><label>Category</label>
+      <select id="pb-cat">
+        <option>Work</option><option>Personal</option><option>Health</option>
+        <option>Learning</option><option>Break</option><option>Meeting</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Color</label><input type="color" id="pb-color" value="#6366f1" style="width:60px;height:36px;padding:2px"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('planner')">Cancel</button>
+      <button class="btn btn-primary" onclick="savePlannerEntry()">Add Block</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reminder Modal -->
+<div class="modal-overlay" id="modal-reminder">
+  <div class="modal">
+    <div class="modal-title">New Reminder</div>
+    <div class="form-group"><label>Title</label><input id="r-title" placeholder="What to remind you about?"></div>
+    <div class="form-group"><label>Message</label><textarea id="r-body" placeholder="Optional message..."></textarea></div>
+    <div class="form-group"><label>When</label><input type="datetime-local" id="r-time"></div>
+    <div class="form-group"><label>Repeat</label>
+      <select id="r-repeat">
+        <option value="none">No repeat</option>
+        <option value="daily">Daily</option>
+        <option value="weekly">Weekly</option>
+      </select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('reminder')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveReminder()">Set Reminder</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ── STATE ─────────────────────────────────────────────────── */
+let dashData = null;
+let trackingData = null;
+let projects = [];
+const TODAY = new Date().toISOString().split('T')[0];
+
+/* ── SOCKET ─────────────────────────────────────────────────── */
+const socket = io();
+socket.on('live_status', (data) => {
+  updateLiveCard(data);
+  document.getElementById('sidebar-app').textContent = data.app.split('.')[0].slice(0,12);
+});
+
+/* ── NAVIGATION ─────────────────────────────────────────────── */
+function switchPanel(name, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  el.classList.add('active');
+  if (name === 'dashboard') loadDashboard();
+  else if (name === 'tracking') loadTracking();
+  else if (name === 'tasks') { loadProjects(); loadTasks(); }
+  else if (name === 'habits') loadHabitsPanel();
+  else if (name === 'goals') loadGoalsPanel();
+  else if (name === 'planner') { document.getElementById('planner-date').value = TODAY; loadPlanner(); }
+  else if (name === 'reminders') loadReminders();
+}
+
+/* ── UTILS ─────────────────────────────────────────────────── */
+function fmtSeconds(s) {
+  s = Math.round(s || 0);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  if (h > 0) return `${h}h ${m}m`;
+  if (m > 0) return `${m}m`;
+  return `${s}s`;
+}
+function fmtHours(s) {
+  return (s / 3600).toFixed(1) + 'h';
+}
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+async function api(method, path, body) {
+  const opts = { method, headers: {'Content-Type': 'application/json'} };
+  if (body) opts.body = JSON.stringify(body);
+  const r = await fetch(path, opts);
+  if (!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+
+/* ── DASHBOARD ─────────────────────────────────────────────── */
+async function loadDashboard() {
+  try {
+    dashData = await api('GET', '/api/dashboard');
+    renderDashboard(dashData);
+  } catch(e) { console.error(e); }
+}
+
+function renderDashboard(d) {
+  // Greeting
+  document.getElementById('greeting-text').innerHTML =
+    `${d.greeting}, <span class="name">Founder</span> 👋`;
+  document.getElementById('date-line').textContent =
+    new Date(d.today + 'T12:00:00').toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+
+  // Stats
+  document.getElementById('stat-active').textContent = fmtHours(d.summary.total_active_s || d.live.today_active_s);
+  document.getElementById('stat-productive').textContent = fmtHours(d.summary.productive_s || d.live.today_productive_s);
+  document.getElementById('stat-tasks').textContent = d.urgent_tasks.length;
+  const maxStreak = d.habits.reduce((m,h) => Math.max(m,h.streak), 0);
+  document.getElementById('stat-streak').textContent = maxStreak + '🔥';
+
+  // Live
+  updateLiveCard(d.live);
+
+  // Tasks
+  const tl = document.getElementById('dash-tasks-list');
+  document.getElementById('task-badge').textContent = d.urgent_tasks.length;
+  if (!d.urgent_tasks.length) {
+    tl.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:8px 0">All clear — no tasks due! 🎉</div>';
+  } else {
+    tl.innerHTML = d.urgent_tasks.map(t => renderTaskItem(t)).join('');
+  }
+
+  // Habits
+  const hl = document.getElementById('dash-habits-list');
+  const done = d.habits.filter(h => h.done_today).length;
+  document.getElementById('habit-badge').textContent = `${done}/${d.habits.length}`;
+  hl.innerHTML = d.habits.slice(0,5).map(h => renderHabitMini(h)).join('');
+
+  // Week chart
+  const chart = document.getElementById('week-chart');
+  const max = Math.max(...d.week_scores.map(w => w.score), 1);
+  chart.innerHTML = d.week_scores.map(w => `
+    <div class="bar-col" title="${w.day}: ${w.score} focus score">
+      <div class="bar-val">${w.score > 0 ? w.score : ''}</div>
+      <div class="bar" style="height:${Math.max(4, (w.score / max) * 60)}px;opacity:${w.score > 0 ? .85 : .2}"></div>
+      <div class="bar-label">${w.day}</div>
+    </div>
+  `).join('');
+
+  // Goals
+  const gl = document.getElementById('dash-goals-list');
+  if (!d.goals.length) {
+    gl.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:8px 0">No active goals. <a href="#" onclick="switchPanel(\'goals\',document.querySelector(\'[data-panel=goals]\'));return false" style="color:var(--accent)">Add one</a></div>';
+  } else {
+    gl.innerHTML = d.goals.map(g => `
+      <div class="goal-item">
+        <div class="goal-top">
+          <div class="goal-title">${g.title}</div>
+          <div class="goal-pct">${g.progress_pct}%</div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${g.progress_pct}%"></div></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px">${g.current} / ${g.target} ${g.unit}</div>
+      </div>
+    `).join('');
+  }
+
+  // Focus ring
+  updateFocusRing(d.summary.focus_score || 0);
+}
+
+function updateLiveCard(data) {
+  document.getElementById('lv-app').textContent = data.app || '—';
+  document.getElementById('lv-cat').textContent = data.category || '—';
+  document.getElementById('lv-timer').textContent = `Session: ${fmtSeconds(data.session_s)}  ·  Today: ${fmtHours(data.today_active_s)}`;
+  if (dashData) {
+    updateFocusRing(dashData.summary.focus_score || 0);
+    document.getElementById('stat-active').textContent = fmtHours(data.today_active_s);
+    document.getElementById('stat-productive').textContent = fmtHours(data.today_productive_s);
+  }
+  const card = document.getElementById('live-card');
+  card.style.opacity = data.idle ? '.5' : '1';
+}
+
+function updateFocusRing(score) {
+  const circ = 213.6;
+  const offset = circ - (score / 100) * circ;
+  const ring = document.getElementById('focus-ring');
+  if (ring) {
+    ring.style.strokeDashoffset = offset;
+    document.getElementById('focus-pct').textContent = Math.round(score);
+  }
+}
+
+function renderTaskItem(t) {
+  const isDone = t.status === 'done';
+  const dueClass = t.due_date && t.due_date < TODAY ? 'overdue' : '';
+  return `
+    <div class="task-item">
+      <div class="task-check ${isDone ? 'done' : ''}" onclick="toggleTask(${t.id}, '${t.status}')"></div>
+      <div class="priority-dot p-${t.priority}"></div>
+      <div class="task-title ${isDone ? 'done' : ''}">${t.title}</div>
+      ${t.due_date ? `<div class="task-due ${dueClass}">${t.due_date}</div>` : ''}
+    </div>`;
+}
+
+function renderHabitMini(h) {
+  return `
+    <div class="habit-item">
+      <div class="habit-color" style="background:${h.color}"></div>
+      <div class="habit-name">${h.name}</div>
+      <div class="habit-streak">${h.streak > 0 ? h.streak + '🔥' : ''}</div>
+      <button class="habit-check-btn ${h.done_today ? 'done' : ''}"
+        onclick="toggleHabit(${h.id}, ${h.done_today})">
+        ${h.done_today ? '✓' : '○'}
+      </button>
+    </div>`;
+}
+
+/* ── TIME TRACKING ─────────────────────────────────────────── */
+async function loadTracking() {
+  try {
+    trackingData = await api('GET', '/api/tracking/today');
+    renderTracking(trackingData);
+  } catch(e) { console.error(e); }
+}
+
+function renderTracking(d) {
+  const maxSec = d.by_app.length ? d.by_app[0].seconds : 1;
+  const catColors = {
+    'Development':'#7c6ff7','Writing':'#5eead4','Communication':'#fb923c',
+    'Entertainment':'#ef4444','Social Media':'#f472b6','Browser':'#eab308',
+    'Spreadsheets':'#22c55e','Design':'#06b6d4','Music':'#a78bfa','Other':'#6b7280',
+  };
+  const appRows = d.by_app.slice(0,15).map(a => {
+    const pct = Math.round((a.seconds / maxSec) * 100);
+    const col = catColors[a.category] || '#6b7280';
+    return `<div class="app-row">
+      <div style="width:8px;height:8px;border-radius:50%;background:${col};flex-shrink:0"></div>
+      <div class="app-name-cell">
+        <div>${a.app}</div>
+        <div class="app-cat">${a.category}</div>
+      </div>
+      <div style="width:100px">
+        <div class="app-bar-wrap"><div class="app-bar-fill" style="width:${pct}%;background:${col}"></div></div>
+      </div>
+      <div class="app-time">${fmtSeconds(a.seconds)}</div>
+    </div>`;
+  }).join('');
+
+  const catRows = d.by_category.map(c => {
+    const col = catColors[c.category] || '#6b7280';
+    return `<div class="app-row">
+      <div style="width:12px;height:12px;border-radius:3px;background:${col};flex-shrink:0"></div>
+      <div style="flex:1;font-size:14px">${c.category}</div>
+      <div class="app-time">${fmtSeconds(c.seconds)}</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('tracking-content').innerHTML = `
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">App Usage</div>
+        ${appRows || '<div style="color:var(--muted);font-size:13px">No data yet today.</div>'}
+      </div>
+      <div class="card">
+        <div class="card-title">By Category</div>
+        ${catRows || '<div style="color:var(--muted);font-size:13px">No data yet today.</div>'}
+      </div>
+    </div>
+  `;
+}
+
+/* ── TASKS ─────────────────────────────────────────────────── */
+async function loadProjects() {
+  try {
+    projects = await api('GET', '/api/projects');
+    const sel = document.getElementById('t-project');
+    sel.innerHTML = '<option value="">No Project</option>' +
+      projects.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+  } catch(e) {}
+}
+
+async function loadTasks() {
+  const status = document.getElementById('task-filter-status').value;
+  const url = '/api/tasks' + (status ? `?status=${status}` : '');
+  try {
+    const tasks = await api('GET', url);
+    const list = document.getElementById('tasks-list');
+    if (!tasks.length) {
+      list.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:8px 0">No tasks found.</div>';
+      return;
+    }
+    list.innerHTML = tasks.map(t => {
+      const isDone = t.status === 'done';
+      const dueClass = t.due_date && t.due_date < TODAY ? 'overdue' : '';
+      return `<div class="task-item">
+        <div class="task-check ${isDone ? 'done' : ''}" onclick="toggleTask(${t.id}, '${t.status}')"></div>
+        <div class="priority-dot p-${t.priority}"></div>
+        <div>
+          <div class="task-title ${isDone ? 'done' : ''}">${t.title}</div>
+          ${t.project_name ? `<div style="font-size:11px;color:${t.project_color}">${t.project_name}</div>` : ''}
+        </div>
+        ${t.due_date ? `<div class="task-due ${dueClass}">${t.due_date}</div>` : ''}
+        <button class="btn btn-danger btn-sm" style="margin-left:auto" onclick="deleteTask(${t.id})">✕</button>
+      </div>`;
+    }).join('');
+  } catch(e) { console.error(e); }
+}
+
+async function toggleTask(id, currentStatus) {
+  const next = currentStatus === 'done' ? 'todo' : 'done';
+  await api('PATCH', `/api/tasks/${id}`, { status: next });
+  loadTasks();
+  if (dashData) loadDashboard();
+  toast(next === 'done' ? '✓ Task completed!' : 'Task reopened');
+}
+
+async function deleteTask(id) {
+  if (!confirm('Delete this task?')) return;
+  await api('DELETE', `/api/tasks/${id}`);
+  loadTasks();
+  toast('Task deleted');
+}
+
+async function saveTask() {
+  const title = document.getElementById('t-title').value.trim();
+  if (!title) return toast('Please enter a title');
+  await api('POST', '/api/tasks', {
+    title,
+    notes: document.getElementById('t-notes').value,
+    priority: document.getElementById('t-priority').value,
+    due_date: document.getElementById('t-due').value || null,
+    project_id: document.getElementById('t-project').value || null,
+  });
+  closeModal('task');
+  loadTasks();
+  toast('Task created!');
+}
+
+/* ── HABITS ─────────────────────────────────────────────────── */
+async function loadHabitsPanel() {
+  try {
+    const habits = await api('GET', '/api/habits');
+    const el = document.getElementById('habits-panel-list');
+    el.innerHTML = habits.map(h => `
+      <div class="habit-item">
+        <div class="habit-color" style="background:${h.color}"></div>
+        <div style="flex:1">
+          <div class="habit-name">${h.name}</div>
+          <div style="display:flex;gap:3px;margin-top:4px">
+            ${h.week.map(w => `<div class="hdot ${w.done ? 'done' : ''}" title="${w.date}"></div>`).join('')}
+          </div>
+        </div>
+        <div class="habit-streak">${h.streak > 0 ? h.streak + '🔥' : '—'}</div>
+        <button class="habit-check-btn ${h.done_today ? 'done' : ''}"
+          onclick="toggleHabit(${h.id}, ${h.done_today})">
+          ${h.done_today ? '✓' : '○'}
+        </button>
+        <button class="btn btn-danger btn-sm" style="margin-left:8px" onclick="deleteHabit(${h.id})">✕</button>
+      </div>
+    `).join('');
+    if (!habits.length) el.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:8px 0">No habits yet. Add one to get started.</div>';
+  } catch(e) { console.error(e); }
+}
+
+async function deleteHabit(id) {
+  if (!confirm('Delete this habit and all its history?')) return;
+  await api('DELETE', `/api/habits/${id}`);
+  loadHabitsPanel();
+  if (dashData) loadDashboard();
+  toast('Habit deleted');
+}
+
+async function toggleHabit(id, isDone) {
+  await api('POST', `/api/habits/${id}/log`, { completed: !isDone });
+  const active = document.getElementById('panel-habits').classList.contains('active');
+  if (active) loadHabitsPanel();
+  if (dashData) loadDashboard();
+  toast(!isDone ? '✓ Habit logged!' : 'Habit unmarked');
+}
+
+async function saveHabit() {
+  const name = document.getElementById('h-name').value.trim();
+  if (!name) return toast('Please enter a habit name');
+  await api('POST', '/api/habits', {
+    name,
+    frequency: document.getElementById('h-freq').value,
+    color: document.getElementById('h-color').value,
+  });
+  closeModal('habit');
+  loadHabitsPanel();
+  toast('Habit created!');
+}
+
+/* ── GOALS ─────────────────────────────────────────────────── */
+async function loadGoalsPanel() {
+  try {
+    const goals = await api('GET', '/api/goals');
+    const el = document.getElementById('goals-panel-list');
+    el.innerHTML = goals.map(g => `
+      <div class="goal-item">
+        <div class="goal-top">
+          <div class="goal-title">${g.title}</div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <div class="goal-pct">${g.progress_pct}%</div>
+            ${g.completed ? '<span style="font-size:11px;color:var(--success)">✓ Done</span>' : `<button class="btn btn-ghost btn-sm" onclick="updateGoalProgress(${g.id}, ${g.current}, ${g.target})">+ Progress</button>`}
+            <button class="btn btn-danger btn-sm" onclick="deleteGoal(${g.id})">✕</button>
+          </div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${g.progress_pct}%"></div></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px;display:flex;justify-content:space-between">
+          <span>${g.current} / ${g.target} ${g.unit}</span>
+          ${g.deadline ? `<span>Due ${g.deadline}</span>` : ''}
+        </div>
+        ${g.description ? `<div style="font-size:12px;color:var(--muted);margin-top:4px">${g.description}</div>` : ''}
+      </div>
+    `).join('');
+    if (!goals.length) el.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:8px 0">No goals yet. Set your first goal!</div>';
+  } catch(e) { console.error(e); }
+}
+
+async function deleteGoal(id) {
+  if (!confirm('Delete this goal?')) return;
+  await api('DELETE', `/api/goals/${id}`);
+  loadGoalsPanel();
+  toast('Goal deleted');
+}
+
+async function updateGoalProgress(id, current, target) {
+  const val = prompt(`Current progress (max ${target}):`, current);
+  if (val === null) return;
+  const n = parseFloat(val);
+  if (isNaN(n)) return toast('Invalid number');
+  await api('PATCH', `/api/goals/${id}`, { current: n, completed: n >= target });
+  loadGoalsPanel();
+  toast('Progress updated!');
+}
+
+async function saveGoal() {
+  const title = document.getElementById('g-title').value.trim();
+  if (!title) return toast('Please enter a title');
+  await api('POST', '/api/goals', {
+    title,
+    description: document.getElementById('g-desc').value,
+    target: parseFloat(document.getElementById('g-target').value) || 100,
+    unit: document.getElementById('g-unit').value || '%',
+    deadline: document.getElementById('g-deadline').value || null,
+  });
+  closeModal('goal');
+  loadGoalsPanel();
+  toast('Goal created!');
+}
+
+/* ── PLANNER ─────────────────────────────────────────────────── */
+async function loadPlanner() {
+  const d = document.getElementById('planner-date').value || TODAY;
+  try {
+    const entries = await api('GET', `/api/planner?date=${d}`);
+    const el = document.getElementById('planner-list');
+    if (!entries.length) {
+      el.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:8px 0">No blocks planned for this day. Add one!</div>';
+      return;
+    }
+    el.innerHTML = entries.map(e => `
+      <div class="time-block">
+        <div class="tb-time">${e.start_time} – ${e.end_time}</div>
+        <div class="tb-dot" style="background:${e.color}"></div>
+        <div class="tb-body">
+          <div class="tb-title">${e.title}</div>
+          <div class="tb-cat">${e.category}${e.notes ? ' · ' + e.notes : ''}</div>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="deletePlannerEntry(${e.id})">✕</button>
+      </div>
+    `).join('');
+  } catch(e) { console.error(e); }
+}
+
+async function savePlannerEntry() {
+  const title = document.getElementById('pb-title').value.trim();
+  if (!title) return toast('Please enter a title');
+  await api('POST', '/api/planner', {
+    date: document.getElementById('planner-date').value || TODAY,
+    title,
+    start_time: document.getElementById('pb-start').value,
+    end_time: document.getElementById('pb-end').value,
+    category: document.getElementById('pb-cat').value,
+    color: document.getElementById('pb-color').value,
+  });
+  closeModal('planner');
+  loadPlanner();
+  toast('Time block added!');
+}
+
+async function deletePlannerEntry(id) {
+  await api('DELETE', `/api/planner/${id}`);
+  loadPlanner();
+  toast('Block removed');
+}
+
+/* ── REMINDERS ─────────────────────────────────────────────── */
+async function loadReminders() {
+  try {
+    const reminders = await api('GET', '/api/reminders');
+    const el = document.getElementById('reminders-list');
+    el.innerHTML = reminders.map(r => `
+      <div class="task-item">
+        <div style="font-size:18px">🔔</div>
+        <div style="flex:1">
+          <div style="font-size:14px;font-weight:500">${r.title}</div>
+          ${r.body ? `<div style="font-size:12px;color:var(--muted)">${r.body}</div>` : ''}
+        </div>
+        <div class="task-due">${new Date(r.remind_at).toLocaleString()}</div>
+        ${r.repeat !== 'none' ? `<span class="cat-pill">${r.repeat}</span>` : ''}
+        <button class="btn btn-danger btn-sm" onclick="deleteReminder(${r.id})">✕</button>
+      </div>
+    `).join('');
+    if (!reminders.length) el.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:8px 0">No pending reminders.</div>';
+  } catch(e) { console.error(e); }
+}
+
+async function saveReminder() {
+  const title = document.getElementById('r-title').value.trim();
+  if (!title) return toast('Please enter a title');
+  const when = document.getElementById('r-time').value;
+  if (!when) return toast('Please set a time');
+  await api('POST', '/api/reminders', {
+    title,
+    body: document.getElementById('r-body').value,
+    remind_at: new Date(when).toISOString(),
+    repeat: document.getElementById('r-repeat').value,
+  });
+  closeModal('reminder');
+  loadReminders();
+  toast('Reminder set!');
+}
+
+async function deleteReminder(id) {
+  await api('DELETE', `/api/reminders/${id}`);
+  loadReminders();
+  toast('Reminder deleted');
+}
+
+/* ── MODALS ─────────────────────────────────────────────────── */
+function openModal(name) {
+  document.getElementById(`modal-${name}`).classList.add('open');
+}
+function closeModal(name) {
+  document.getElementById(`modal-${name}`).classList.remove('open');
+}
+// Close on backdrop click
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+/* ── INIT ─────────────────────────────────────────────────── */
+document.getElementById('planner-date').value = TODAY;
+loadDashboard();
+// Refresh dashboard every 30s
+setInterval(() => {
+  if (document.getElementById('panel-dashboard').classList.contains('active')) {
+    loadDashboard();
+  }
+}, 30000);
+</script>
+</body>
+</html>

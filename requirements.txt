@@ -1,0 +1,11 @@
+flask==3.0.0
+flask-socketio==5.3.6
+psutil==5.9.8
+pynput==1.7.6
+schedule==1.2.1
+plyer==2.1.0
+SQLAlchemy==2.0.25
+APScheduler==3.10.4
+python-dotenv==1.0.0
+requests==2.31.0
+eventlet==0.35.2
